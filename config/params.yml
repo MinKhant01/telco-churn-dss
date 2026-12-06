@@ -1,0 +1,37 @@
+project:
+  name: "telco-churn-dss"
+  seed: 42
+
+paths:
+  raw_data: "data/raw/telco_customer_churn.csv"
+  processed_dir: "data/processed"
+  figures_dir: "outputs/figures"
+  tables_dir: "outputs/tables"
+  models_dir: "outputs/models"
+
+split:
+  train_prop: 0.80
+  strata: "Churn"
+
+modeling:
+  cv_folds: 5
+  rf_trees: 500
+  rf_grid_size: 20
+  xgb_grid_size: 25
+  always_benchmark_smote: true   # compares class-weighted vs. SMOTE on CV folds
+  parsimony_auc_margin: 0.01     # prefer logistic regression if boosting gain is less than 0.01 AUC
+
+thresholds:
+  grid_min: 0.10
+  grid_max: 0.90
+  grid_step: 0.01
+
+hypothesis:
+  auc_null: 0.50
+  auc_target: 0.80
+  recall_target: 0.70
+
+simulation:
+  baseline_retention_success: 0.25
+  churn_reduction_target: 0.15
+  sensitivity_rates: [0.15, 0.20, 0.25, 0.30, 0.35, 0.40]
