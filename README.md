@@ -30,3 +30,30 @@ Rscript scripts/run_all.R
 
 # 4. Launch interactive Shiny DSS locally
 Rscript -e 'shiny::runApp("app", launch.browser = TRUE)'
+```
+
+## Cross-Toolchain Verification (R vs. Python)
+
+To verify implementation integrity, the full pipeline was independently replicated in Python (`pandas`, `scikit-learn`, `xgboost`, `imbalanced-learn`) using the exact same `data/processed/split_manifest.csv` 80/20 split and `config/params.yml` configuration:
+
+| Model | R Test AUC | Python Test AUC | Δ AUC (Py − R) | R Recall | Py Recall | R F1 | Py F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression (Weighted — Champion)** | **0.8474** | **0.8474** | **−0.0001** | **77.8%** | **78.1%** | **0.649** | **0.645** |
+| Random Forest (Weighted) | 0.8462 | 0.8471 | +0.0009 | 71.7% | 76.2% | 0.636 | 0.635 |
+| XGBoost (Weighted, `scale_pos_weight`) | 0.8488 | 0.8498 | +0.0010 | 74.6% | 77.0% | 0.641 | 0.630 |
+| XGBoost (SMOTE Benchmark) | 0.7440 | 0.8489 | +0.1049 | 39.0% | 77.0% | 0.449 | 0.641 |
+
+* All three class-weighted models agree within **0.0010 AUC** across R and Python, and both toolchains independently select weighted logistic regression under the 0.01 CV-AUC parsimony rule.
+* Cross-toolchain verification also demonstrated that while Python's `imbalanced-learn` SMOTE avoided the R `themis` refit instability, SMOTE still offered no advantage over class weighting.
+
+### Reproducing the Python Replication
+
+```zsh
+# Create and activate isolated virtual environment (macOS requires `brew install libomp` for xgboost)
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+
+# Run end-to-end Python replication and R-vs-Python parity check
+python python/run_replication.py
+```
