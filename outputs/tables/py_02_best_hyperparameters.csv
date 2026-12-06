@@ -1,0 +1,5 @@
+model,best_params
+logistic_weighted,{'clf__C': 1.0}
+rf_weighted,"{'clf__max_depth': 20, 'clf__max_features': 10, 'clf__min_samples_leaf': 40}"
+xgb_weighted,"{'clf__gamma': np.float64(0.028273452357136034), 'clf__learning_rate': np.float64(0.14614713100618568), 'clf__max_depth': 1, 'clf__min_child_weight': 8, 'clf__n_estimators': 929}"
+xgb_smote,"{'clf__gamma': np.float64(0.028273452357136034), 'clf__learning_rate': np.float64(0.14614713100618568), 'clf__max_depth': 1, 'clf__min_child_weight': 8, 'clf__n_estimators': 929}"
